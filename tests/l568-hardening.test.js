@@ -83,6 +83,12 @@ test('snapshot restore rejects inconsistent key-wait state', () => {
   assert.throws(() => new Chip8().restoreState(mismatch.snapshotState()), /key wait/i);
 });
 
+
+test('hostile bookmark cannot smuggle an out-of-range ROM index', () => {
+  assert.equal(Studio.decodeBookmark('#c8=p=vip;r=255')?.rom, 255);
+  assert.equal(Studio.decodeBookmark('#c8=p=vip;r=256'), null);
+});
+
 test('binary ROM strings reject code points above byte range', () => {
   assert.throws(() => new Chip8().load('\u0100'), RangeError);
   const lint = Chip8.validateRom('\u0100');

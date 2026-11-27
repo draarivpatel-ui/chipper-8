@@ -928,6 +928,7 @@
     if (fields.r !== undefined) {
       if (!/^\d+$/.test(fields.r)) { return null; }
       out.rom = parseInt(fields.r, 10);
+      if (out.rom > 255) { return null; }
     }
     return out;
   }
