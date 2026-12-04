@@ -2,7 +2,8 @@
 
 A zero-dependency CHIP-8 virtual machine, two-pass assembler, and 1977 RCA COSMAC VIP hardware workbench that runs in the browser and in Node.js. It includes four original games written in CHIP-8 assembly, compiled into bytecode at page load, paired with an instruction-level trace, a 16-byte RAM window around the program counter, and hardware DIP switches for historical interpreter quirks. The workbench doubles as a computer-architecture studio: a 256-step exact-undo time machine, a quirk-profile compatibility matrix with live divergence probes, an opcode-family coverage heatmap, SHA-256 checksummed audit exports, URL-hash preset bookmarks, and an in-page self-test suite.
 
-[Launch the live workbench](https://aariv.xyz/chipper-8/)
+- [Launch the live workbench](https://aariv.xyz/chipper-8/)
+- [Read the judge-ready Devpost brief](DEVPOST_SUBMISSION.md)
 
 ## Architecture & Hardware Specifications
 
@@ -56,7 +57,8 @@ The original RCA COSMAC VIP used a 16-key hexadecimal keypad (`0..F`). On a stan
 ## Running the Test Suite
 
 ```sh
-node --test
+npm test
+# equivalent checked-in script: node --test --test-reporter=spec
 ```
 
 All 420 tests across `tests/` (engine, assembler, content, regression, edge case, trace/snapshot, diagnostics, opcode boundary, review regression, DOM workbench, studio logic and studio UI suites) run using Node's built-in test runner with zero external packages.
