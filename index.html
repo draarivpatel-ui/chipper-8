@@ -43,10 +43,26 @@
     </header>
 
     <section class="workbench-intro" aria-labelledby="intro-title">
-      <div><h2 id="intro-title">See every bit of the machine.</h2></div>
-      <div class="showcase-actions"><button id="showcaseXor" class="hw-btn hw-btn-primary" type="button">SHOW XOR COLLISION</button><button id="showcaseQuirks" class="hw-btn" type="button">COMPARE INTERPRETERS</button></div>
+      <div class="intro-copy">
+        <h2 id="intro-title">See every bit of the machine.</h2>
+        <p class="problem-statement">Emulator learners and retro-game authors lose hours when a hidden CPU fault looks like a game bug; Chipper-8 computes every instruction, timer, pixel and quirk result so the machine can be verified directly.</p>
+      </div>
+      <div class="showcase-actions"><button id="judgeDemoBtn" class="hw-btn hw-btn-primary" type="button">Run 30s Judge Demo</button><button id="showcaseXor" class="hw-btn" type="button">SHOW XOR COLLISION</button><button id="showcaseQuirks" class="hw-btn" type="button">COMPARE INTERPRETERS</button></div>
     </section>
     <section class="verification-strip" aria-label="Machine verification"><strong id="verificationBadge">Checking instruction round trips</strong><span id="quirkComparison">Run a showcase to inspect the machine.</span></section>
+    <section class="judge-proof" aria-labelledby="judgeProofTitle" aria-live="polite" role="status">
+      <div class="judge-proof-copy">
+        <strong id="judgeProofTitle">30-second machine proof</strong>
+        <p id="judgeProofText">Press Run 30s Judge Demo to execute the XOR collision scenario on a fresh CPU and compare its measured verdict.</p>
+      </div>
+      <dl class="judge-metrics" aria-label="30 second judge demo measurements">
+        <div><dt>Instructions</dt><dd id="judgeMetricOps">pending</dd></div>
+        <div><dt>Sprite draws</dt><dd id="judgeMetricDraws">pending</dd></div>
+        <div><dt>Erase collisions</dt><dd id="judgeMetricCollisions">pending</dd></div>
+        <div><dt>State hash</dt><dd id="judgeMetricHash">pending</dd></div>
+        <div><dt>Verdict</dt><dd id="judgeMetricVerdict">pending</dd></div>
+      </dl>
+    </section>
     <main id="workbench" class="bench-grid" tabindex="-1">
       <!-- Column 1: ROM Bank + Hex Keypad -->
       <aside class="module col-left">

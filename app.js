@@ -89,6 +89,13 @@
   var selfTestSummaryEl = $('selfTestSummary');
   var selfTestListEl = $('selfTestList');
   var profileSelectEl = $('profileSelect');
+  var judgeDemoBtn = $('judgeDemoBtn');
+  var judgeProofText = $('judgeProofText');
+  var judgeMetricOps = $('judgeMetricOps');
+  var judgeMetricDraws = $('judgeMetricDraws');
+  var judgeMetricCollisions = $('judgeMetricCollisions');
+  var judgeMetricHash = $('judgeMetricHash');
+  var judgeMetricVerdict = $('judgeMetricVerdict');
 
   // Physical keyboard -> CHIP-8 hex key value (COSMAC VIP VP-580 layout):
   //   1 2 3 4      1 2 3 C
@@ -1226,6 +1233,10 @@
     bindWorkbench();
   }
 
+  var JUDGE_DEMO_SECONDS = 30;
+  var JUDGE_DEMO_HZ = 600;
+  var JUDGE_DEMO_CYCLES_PER_TICK = JUDGE_DEMO_HZ / 60;
+  var JUDGE_DEMO_STEPS = JUDGE_DEMO_SECONDS * JUDGE_DEMO_HZ;
   var XOR_SOURCE = [
     '; XOR twice: V2 records no collision, V7 records the erase collision.',
     'start: CLS', 'LD V0, 28', 'LD V1, 12', 'LD I, sprite', 'DRW V0, V1, 5', 'LD V2, VF',
@@ -1254,7 +1265,44 @@
     inspectionPixel.x = Math.max(0, Math.min(63, x)); inspectionPixel.y = Math.max(0, Math.min(31, y));
     refreshPixelReadout();
   }
+  function runJudgeDemo() {
+    var rom = descriptor(XOR_SOURCE, 'XOR collision lab');
+    var proofCpu = new C8.Chip8();
+    proofCpu.rng = C8.Chip8.seededRng(0xC8);
+    proofCpu.load(rom.bytes);
+    var report = proofCpu.trace(JUDGE_DEMO_STEPS, { cyclesPerTick: JUDGE_DEMO_CYCLES_PER_TICK });
+    var draws = 0;
+    var collisions = 0;
+    for (var i = 0; i < report.entries.length; i++) {
+      var entry = report.entries[i];
+      if ((entry.op & 0xF000) === 0xD000) {
+        draws++;
+        if (entry.vf === 1) { collisions++; }
+      }
+    }
+    var litPixels = 0;
+    for (var p = 0; p < proofCpu.display.length; p++) { litPixels += proofCpu.display[p]; }
+    var passed = !report.halted && proofCpu.V[2] === 0 && proofCpu.V[7] === 1 && collisions > 0;
+    judgeMetricOps.textContent = fmt(report.instructions);
+    judgeMetricDraws.textContent = fmt(draws);
+    judgeMetricCollisions.textContent = fmt(collisions);
+    judgeMetricHash.textContent = report.finalHash;
+    judgeMetricVerdict.textContent = passed ? 'PASS' : 'CHECK';
+    judgeMetricVerdict.classList.toggle('judge-pass', passed);
+    judgeMetricVerdict.classList.toggle('judge-fail', !passed);
+    var faultText = report.halted ? 'CPU fault: ' + (report.error || 'unknown') : 'zero CPU faults';
+    judgeProofText.textContent = 'Measured ' + fmt(report.instructions) + ' real CPU instructions over ' +
+      JUDGE_DEMO_SECONDS + ' virtual seconds at ' + fmt(JUDGE_DEMO_HZ) + ' Hz: V2=' + proofCpu.V[2] +
+      ' after clean draw, V7=' + proofCpu.V[7] + ' after XOR erase, ' + fmt(litPixels) +
+      ' pixels lit at the boundary, ' + faultText + '.';
+    loadDescriptor(rom, true);
+    $('quirkComparison').textContent = '30 s proof measured ' + fmt(draws) + ' sprite draws, ' +
+      fmt(collisions) + ' erase collisions and final state hash ' + report.finalHash + '.';
+    announce('Judge demo proof complete. Verdict ' + (passed ? 'pass' : 'check') + '.');
+  }
+
   function bindWorkbench() {
+    if (judgeDemoBtn) { judgeDemoBtn.addEventListener('click', runJudgeDemo); }
     $('showcaseXor').addEventListener('click', function () {
       loadDescriptor(descriptor(XOR_SOURCE, 'XOR collision lab'), true);
       $('quirkComparison').textContent = 'Watch V2 = 0 on draw, V7 = 1 on erase. The 60 Hz delay timer paces both phases.';

@@ -9,6 +9,14 @@ Chipper-8 turns a CHIP-8 emulator into a 1977 hardware logic bench: every instru
 - Live demo: https://aariv.xyz/chipper-8/
 - Repository: https://github.com/draarivpatel-ui/chipper-8
 
+## 30-second judge walkthrough
+
+1. **0-6 seconds:** Open the live workbench and click **Run 30s Judge Demo** once. The button loads the XOR collision lab and drives the real CPU engine through a deterministic 30-second virtual scenario.
+2. **6-14 seconds:** Point to the live proof card above the workbench. Its instruction count, sprite-draw count, erase-collision count, final state hash and PASS verdict are measured from the completed run rather than hardcoded.
+3. **14-22 seconds:** Watch the same collision lab running on the canvas. Use **STEP -1 OP** once to show exact time travel rolling back registers, memory, pixels, coverage and the trace together.
+4. **22-27 seconds:** Choose **COMPARE INTERPRETERS** and point out that the three profile results come from executions on independent CPU instances.
+5. **27-30 seconds:** Choose **REPLAY + VERIFY** or **RUN SELF-TESTS** to close on deterministic audit verification.
+
 ## 60-second judge demo script
 
 1. **0-8 seconds:** Open the live workbench and choose **SHOW XOR COLLISION**. Point out the verification strip and the `VF` collision latch as the sprite draw and erase behavior is demonstrated on the real machine.
